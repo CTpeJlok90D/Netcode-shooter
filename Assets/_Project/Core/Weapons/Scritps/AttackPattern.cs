@@ -29,5 +29,10 @@ namespace Core.Weapons
         public virtual void AfterInit(){}
         public virtual void OnAttackStart(){}
         public virtual void OnAttackStop(){}
+        public virtual void ResetRuntimeState()
+        {
+            OnAttackStop();
+            Bullet?.ResetSpread();
+        }
     }
 }

@@ -1,3 +1,4 @@
+using Core.Diagnostics;
 using System;
 using System.Threading.Tasks;
 using Core.ObjectPulling;
@@ -9,6 +10,7 @@ namespace View.Weapons.Tracer
     public class TracerSpawner : MonoBehaviour
     {
         [SerializeField] private SmartGameObject _tracer_PREFAB;
+        [SerializeField] private ShotSmokeTrail _smokeTrailPrefab;
         [SerializeField] private WeaponLocalReference _weaponLocalReference;
 
         private SmartGameObjectPull _objectPull;
@@ -38,10 +40,21 @@ namespace View.Weapons.Tracer
             _objectPull.Clear();
         }
 
-        private void OnShot(ShotInfo info) => _ = TracerAnimation(BulletConfiguration, info);
+        private void OnShot(ShotInfo info)
+        {
+            if (_smokeTrailPrefab != null)
+            {
+                // The smoke owns its lifetime, independently of the weapon view and its tracer pool.
+                ShotSmokeTrail smoke = Instantiate(_smokeTrailPrefab, info.startPosition, Quaternion.identity);
+                smoke.Initialize(info.startPosition, info.endPosition);
+            }
+            AsyncDiagnostics.Observe(TracerAnimation(BulletConfiguration, info), "TracerSpawner.TracerAnimation");
+        }
 
         private async Task TracerAnimation(BulletConfiguration bulletConfiguration, ShotInfo info)
         {
+            using var lifetime = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken, Application.exitCancellationToken);
+            var token = lifetime.Token;
             try
             {
                 SmartGameObject instance = _objectPull.Instantiate();
@@ -57,7 +70,9 @@ namespace View.Weapons.Tracer
                     float t = time/flyTime;
                     Vector3 position = Vector3.Lerp(startPosition, endPoint, t);
                     instance.transform.position = position;
-                    await Awaitable.NextFrameAsync();
+                    await Awaitable.NextFrameAsync(token);
+                    if (token.IsCancellationRequested) return;
+                    if (instance == null) return;
                     if (_isDestroyed)
                     {
                         return;
@@ -67,6 +82,7 @@ namespace View.Weapons.Tracer
                 instance.BackToThePull();
                 return;
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception e)
             {
                 Debug.LogException(e);

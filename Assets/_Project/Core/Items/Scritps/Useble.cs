@@ -9,7 +9,9 @@ namespace Core.Items
         [field: SerializeField] public UsebleView View { get; private set; }
         [field: SerializeField] public ItemType ItemType { get; private set; }
 
-        public GameObject Owner { get; private set; }
+        private GameObject _owner;
+        public GameObject Owner => _owner != null || IsServer ? _owner :
+            (transform.parent != null && transform.parent.TryGetComponent<Core.Characters.TopdownCharacter>(out var character) ? character.gameObject : null);
         public bool IsUsing { get; private set; }
 
         private NetVariable<NetworkObjectReference> _ownerNet;
@@ -35,43 +37,56 @@ namespace Core.Items
             _ownerNet.ValueChanged -= OnValueChange;
         }
 
-        private void Start()
+        public override void OnNetworkSpawn()
         {
-            Owner = _ownerNet.Value;
+            base.OnNetworkSpawn();
+            _owner = _ownerNet.Value;
+            IsUsing = false;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            IsUsing = false;
+            _owner = null;
+            base.OnNetworkDespawn();
         }
 
         private void OnValueChange(NetworkObjectReference previousValue, NetworkObjectReference newValue)
         {
-            Owner = newValue;
+            _owner = newValue;
             OwnerChanged?.Invoke();
         }
 
         public void StartAttack()
         {
-            StartAttack_RPC();
+            if (IsSpawned && IsOwner) StartAttack_RPC();
         }
 
         public void StopAttack()
         {
-            StopAttack_RPC();
+            if (IsSpawned && IsOwner) StopAttack_RPC();
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Owner)]
         private void StartAttack_RPC()
         {
-            UsageHasStarted?.Invoke();
+            if (IsUsing) return;
             IsUsing = true;
+            UsageHasStarted?.Invoke();
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Owner)]
         private void StopAttack_RPC()
         {
-            UsageHasEnded?.Invoke();
+            if (!IsUsing) return;
             IsUsing = false;
+            UsageHasEnded?.Invoke();
         }
 
         internal void SetOwner(NetworkObject newValue)
         {
+            if (!IsServer || !IsSpawned) return;
+            _owner = newValue != null ? newValue.gameObject : null;
             _ownerNet.Value = newValue;
         }
     }

@@ -20,7 +20,7 @@ namespace Core.Items
 
         private void OnOwnerChange()
         {
-            if (Useble.Owner == null) 
+            if (Useble.IsServer && Useble.IsSpawned && Useble.Owner == null) 
             {
                 Useble.NetworkObject.Despawn(true);
             }

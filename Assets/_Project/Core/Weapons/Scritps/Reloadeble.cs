@@ -15,5 +15,6 @@ namespace Core.Weapons
         public delegate void ReloadStartedListener();
         public abstract event ReloadStartedListener ReloadStarted;
         public abstract event ReloadStartedListener ReloadCompleted;
+        public abstract event ReloadStartedListener ReloadCancelled;
     }
 }

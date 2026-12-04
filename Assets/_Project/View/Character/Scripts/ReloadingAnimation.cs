@@ -17,11 +17,13 @@ namespace View.Characters
         private void OnEnable()
         {
             UsebleReference.Changed += OnWeaponChange;
+            OnWeaponChange(Useble);
         }
 
         private void OnDisable()
         {
             UsebleReference.Changed -= OnWeaponChange;
+            OnWeaponChange(null);
         }
 
         private void OnWeaponChange(Useble usable)
@@ -30,25 +32,34 @@ namespace View.Characters
             {
                 _aimeble.ReloadStarted -= OnReloadStart;
                 _aimeble.ReloadCompleted -= OnReloadCompleted;
+                _aimeble.ReloadCancelled -= OnReloadCancelled;
             }
 
-            _aimeble = usable.GetComponent<Reloadeble>();
+            _aimeble = usable != null ? usable.GetComponent<Reloadeble>() : null;
             
             if (_aimeble != null)
             {
                 _aimeble.ReloadStarted += OnReloadStart;
                 _aimeble.ReloadCompleted += OnReloadCompleted;
+                _aimeble.ReloadCancelled += OnReloadCancelled;
             }
         }
 
         private void OnReloadStart()
         {
+            Animator.ResetTrigger(ReloadCompletedTriggerName);
             Animator.SetTrigger(ReloadStartedTriggerName);
         }
 
         private void OnReloadCompleted()
         {
             Animator?.SetTrigger(ReloadCompletedTriggerName);
+        }
+
+        private void OnReloadCancelled()
+        {
+            Animator.ResetTrigger(ReloadStartedTriggerName);
+            OnReloadCompleted();
         }
     }
 }

@@ -81,7 +81,7 @@ namespace Core
             SendReference_RPC(reference);
         }
 
-        [Rpc(SendTo.Owner, RequireOwnership = false)]
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Everyone)]
         private void SendReference_RPC(NetworkObjectReference reference) 
         {
             _netReference.Value = reference;

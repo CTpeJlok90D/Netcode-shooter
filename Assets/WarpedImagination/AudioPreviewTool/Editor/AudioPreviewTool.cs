@@ -7,6 +7,11 @@ using System.Reflection;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
+#if UNITY_6000_5_OR_NEWER
+using AudioClipId = UnityEngine.EntityId;
+#else
+using AudioClipId = System.Int32;
+#endif
 
 namespace WarpedImagination.AudioPreviewTool
 {
@@ -17,7 +22,7 @@ namespace WarpedImagination.AudioPreviewTool
     public static class AudioPreviewTool
     {
 
-        static int? _lastPlayedAudioClipId = null;
+        static AudioClipId? _lastPlayedAudioClipId = null;
 
         /// The code is split between Unity versions the reason is
         /// Unity changed the names under the AudioUtil class 
@@ -109,17 +114,21 @@ namespace WarpedImagination.AudioPreviewTool
         /// <summary>
         /// Runs when someone double clicks on an audio file in the project window
         /// </summary>
-        /// <param name="instanceId"></param>
+        /// <param name="assetId"></param>
         /// <param name="line"></param>
         /// <returns></returns>
         [OnOpenAsset]
-        public static bool OnOpenAssetCallback(int instanceId, int line)
+        public static bool OnOpenAssetCallback(AudioClipId assetId, int line)
         {
             // check that the tool is enabled under preferences
             if (!AudioPreviewToolSettings.Enabled)
                 return false;
 
-            UnityEngine.Object obj = EditorUtility.InstanceIDToObject(instanceId);
+#if UNITY_6000_5_OR_NEWER
+            UnityEngine.Object obj = EditorUtility.EntityIdToObject(assetId);
+#else
+            UnityEngine.Object obj = EditorUtility.InstanceIDToObject(assetId);
+#endif
 
             if (obj is AudioClip audioClip)
             {
@@ -128,7 +137,7 @@ namespace WarpedImagination.AudioPreviewTool
                     StopAllPreviewClips();
 
                     if (_lastPlayedAudioClipId.HasValue &&
-                        _lastPlayedAudioClipId.Value != instanceId)
+                        _lastPlayedAudioClipId.Value != assetId)
                     {
                         PlayPreviewClip(audioClip);
                     }
@@ -138,7 +147,7 @@ namespace WarpedImagination.AudioPreviewTool
                     PlayPreviewClip(audioClip);
                 }
 
-                _lastPlayedAudioClipId = instanceId;
+                _lastPlayedAudioClipId = assetId;
 
                 return true;
             }

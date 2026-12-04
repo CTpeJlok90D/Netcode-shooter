@@ -12,67 +12,99 @@ namespace View.Items
         [field: SerializeField] public UsebleReference UsebleReference { get; private set; }
         [field: SerializeField] public Transform Parent { get; private set; }
 
-        private GameObject _instance;
-        private bool _isDestroyed;
-        private AsyncOperationHandle<GameObject> _asyncOperationHandle;
-
-        public Useble Useble => UsebleReference.Value;
+        private AsyncOperationHandle<GameObject> _instanceHandle;
+        private NetworkManager _manager;
+        private int _loadVersion;
+        private Useble _requestedUseble;
+        public Useble Useble => UsebleReference != null ? UsebleReference.Value : null;
 
         private void OnEnable()
         {
-            UsebleReference.Changed += OnUsebleChange;
-            NetworkManager.Singleton.OnConnectionEvent += OnConnect;
+            if (UsebleReference != null) UsebleReference.Changed += OnUsebleChange;
+            SubscribeToManager();
+            LoadWeapon();
+        }
+
+        private void Start()
+        {
+            SubscribeToManager();
+            LoadWeapon();
+        }
+
+        private void SubscribeToManager()
+        {
+            if (_manager != null) return;
+            _manager = NetworkManager.Singleton;
+            if (_manager != null) _manager.OnConnectionEvent += OnConnect;
         }
 
         private void OnConnect(NetworkManager manager, ConnectionEventData data)
         {
-            if (Useble != null)
-            {
+            // Disconnect callbacks can run while scene references are already being torn down.
+            if (data.EventType == ConnectionEvent.ClientConnected || data.EventType == ConnectionEvent.PeerConnected)
                 LoadWeapon();
-            }   
-        }
-
-        private void OnDestroy()
-        {
-            _isDestroyed = true;
         }
 
         private void OnDisable()
         {
-            UsebleReference.Changed -= OnUsebleChange;
-            NetworkManager.Singleton.OnConnectionEvent -= OnConnect;
+            if (UsebleReference != null) UsebleReference.Changed -= OnUsebleChange;
+            if (_manager != null) _manager.OnConnectionEvent -= OnConnect;
+            _manager = null;
+            ClearModel();
+        }
+
+        private void OnDestroy() => ClearModel();
+
+        private void ClearModel()
+        {
+            ++_loadVersion;
+            _requestedUseble = null;
+            var handle = _instanceHandle;
+            _instanceHandle = default;
+            if (handle.IsValid())
+            {
+                if (handle.Result != null) handle.Result.SetActive(false);
+                Addressables.ReleaseInstance(handle);
+            }
         }
 
         private void OnUsebleChange(Useble weapon) => LoadWeapon();
+
         private void LoadWeapon()
         {
-            if (_asyncOperationHandle.IsDone == false)
-            {
-                _asyncOperationHandle.Task.Wait();
-            }
+            var useble = Useble;
+            if (useble != null && useble == _requestedUseble) return;
+            ClearModel();
+            if (useble == null || useble.View == null || useble.View.ViewReference == null || Parent == null ||
+                !isActiveAndEnabled || Application.exitCancellationToken.IsCancellationRequested) return;
+            _requestedUseble = useble;
 
-            if (_instance != null)
+            var exitToken = Application.exitCancellationToken;
+            int version = _loadVersion;
+            var operation = Addressables.InstantiateAsync(useble.View.ViewReference, Parent);
+            // Pending operations own their handle until completion. Only the current
+            // successful operation transfers ownership to this component.
+            operation.Completed += handle =>
             {
-                Destroy(_instance);
-            }
-
-            if (Useble == null)
-            {
-                return;
-            }
-
-            _asyncOperationHandle = Addressables.InstantiateAsync(Useble.View.ViewReference, Parent);
-            _asyncOperationHandle.Completed += (handle) => 
-            {
-                if (_isDestroyed)
+                if (!handle.IsValid()) return;
+                if (handle.Status != AsyncOperationStatus.Succeeded)
                 {
+                    if (!exitToken.IsCancellationRequested && this != null && version == _loadVersion)
+                    {
+                        _requestedUseble = null;
+                        Debug.LogException(handle.OperationException);
+                    }
+                    Addressables.Release(handle);
                     return;
                 }
-                _instance = handle.Result;
-                if (_instance.TryGetComponent(out WeaponLocalReference reference) && Useble.TryGetComponent(out Firearm weapon))
-                {    
-                    reference.Value = weapon;
+                if (exitToken.IsCancellationRequested || this == null || !isActiveAndEnabled || version != _loadVersion || useble == null || useble != Useble)
+                {
+                    Addressables.ReleaseInstance(handle);
+                    return;
                 }
+                _instanceHandle = handle;
+                if (handle.Result.TryGetComponent(out WeaponLocalReference reference) && useble.TryGetComponent(out Firearm weapon))
+                    reference.Value = weapon;
             };
         }
     }

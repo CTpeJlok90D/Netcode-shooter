@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Core.PlayerCharacterInput
 {
+    [RequireComponent(typeof(GameplayInputGate))]
     public class InventoryInput : MonoBehaviour
     {
         [field: SerializeField] public Inventory Inventory { get; private set; }
@@ -12,9 +13,11 @@ namespace Core.PlayerCharacterInput
 
         public InputAction SelectMainWeaponAction => SelectMainWeaponActionReference.action;
         public InputAction SelectAddictionalWeaponAction => SelectAddictionalWeaponActionReference.action;
+        private GameplayInputGate _inputGate;
 
         private void Awake()
         {
+            _inputGate = GetComponent<GameplayInputGate>();
             SelectMainWeaponAction.Enable();
             SelectAddictionalWeaponAction.Enable();
         }
@@ -33,7 +36,7 @@ namespace Core.PlayerCharacterInput
 
         private void SelectAddictionalWeapon(InputAction.CallbackContext context)
         {
-            if (Inventory.AddictionalWeapon.Item != null) 
+            if (!_inputGate.IsBlocked && Inventory.AddictionalWeapon.Item != null)
             {
                 Inventory.SelectWeapon(Inventory.AddictionalWeapon.Item);
             }
@@ -41,7 +44,7 @@ namespace Core.PlayerCharacterInput
 
         private void SelectMainWeapon(InputAction.CallbackContext context)
         {
-            if (Inventory.MainWeapon.Item != null)
+            if (!_inputGate.IsBlocked && Inventory.MainWeapon.Item != null)
             {
                 Inventory.SelectWeapon(Inventory.MainWeapon.Item);
             }

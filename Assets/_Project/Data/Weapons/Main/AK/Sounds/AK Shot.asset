@@ -6,8 +6,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_01_Fire_Single_RR3_stereo_{-5613633500051393887}
-  m_AudioClip: {fileID: 8300000, guid: 3a2bf69b11d822b428312c6ed90bc636, type: 3}
+  m_Name: sfx_wpn_ar_gunshot_03_{-5613633500051393887}
+  m_AudioClip: {fileID: 8300000, guid: ada2ae050ed4f114eba3fab31db4313e, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1233149941 &-5549170851092325033
@@ -16,8 +16,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_01_Fire_Single_RR1_stereo_{-5549170851092325033}
-  m_AudioClip: {fileID: 8300000, guid: 52eee3472cd0d7744a172523797ea3ea, type: 3}
+  m_Name: sfx_wpn_ar_gunshot_01_{-5549170851092325033}
+  m_AudioClip: {fileID: 8300000, guid: 7a1788b10a259394b9019d21bef463ae, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1233149941 &6146077912389229888
@@ -26,8 +26,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_01_Fire_Single_RR2_stereo_{6146077912389229888}
-  m_AudioClip: {fileID: 8300000, guid: 9d3e45f5c63735545851c0f2a9f64e02, type: 3}
+  m_Name: sfx_wpn_ar_gunshot_02_{6146077912389229888}
+  m_AudioClip: {fileID: 8300000, guid: 4ae73664f9fa52f41b51a2e050901696, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1307931743 &6418180475301049370
@@ -37,8 +37,8 @@ AudioRandomContainer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: AK Shot
-  m_Volume: 0
-  m_Pitch: 0
+  m_Volume: -4
+  m_Pitch: -397
   m_AutomaticTriggerTime: 0
   m_LoopCount: 1
   m_VolumeRandomizationRange: {x: 0, y: 0}

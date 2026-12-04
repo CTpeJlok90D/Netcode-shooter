@@ -26,6 +26,7 @@ namespace Core.Character
 
             if (Selected.Value != null) 
             {
+                Selected.Value.StopAttack();
                 if (Selected.Value.TryGetComponent(out Aimable aimable)) 
                 {
                     aimable.IsAiming = false;
@@ -45,14 +46,12 @@ namespace Core.Character
 
         public override void OnDestroy()
         {
-            base.OnDestroy();
-            if (NetworkManager.IsServer == false) 
+            if (NetworkManager != null && NetworkManager.IsServer)
             {
-                return;
+                if (MainWeapon.Item != null && MainWeapon.Item.IsSpawned) MainWeapon.Item.NetworkObject.Despawn(true);
+                if (AddictionalWeapon.Item != null && AddictionalWeapon.Item.IsSpawned) AddictionalWeapon.Item.NetworkObject.Despawn(true);
             }
-
-            MainWeapon.Item.NetworkObject.Despawn(true);
-            AddictionalWeapon.Item.NetworkObject.Despawn(true);
+            base.OnDestroy();
         }
     }
 }

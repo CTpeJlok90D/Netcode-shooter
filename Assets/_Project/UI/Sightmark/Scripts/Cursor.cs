@@ -5,26 +5,14 @@ namespace UI.Sightmark
     [Icon("Assets/_Project/UI/Sightmark/Editor/icons8-select-cursor-96.png")]
     public class Cursor : MonoBehaviour
     {
-        private static Cursor _instance;
-
-        private void Awake()
+        // This object is enabled only when there is no local player character.
+        // PlayerCharacterInput owns cursor capture during gameplay.
+        private void OnEnable()
         {
-            if (_instance != null)
+            if (UnityEngine.Cursor.lockState != CursorLockMode.Locked)
             {
-                Destroy(gameObject);
-                throw new System.Exception("Cursor is singletone!");
+                UnityEngine.Cursor.visible = true;
             }
-            _instance = this;
-        }
-
-        void OnEnable()
-        {
-            UnityEngine.Cursor.visible = true;
-        }
-
-        void OnDisable()
-        {
-            UnityEngine.Cursor.visible = false;
         }
     }
 }

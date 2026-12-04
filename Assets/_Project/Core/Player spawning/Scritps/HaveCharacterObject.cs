@@ -16,7 +16,7 @@ namespace Core.Characters
 
             if (Inverse) 
             {
-                active = !active;
+                active = !active && !PlayerCharacterSpawner.IsPostDeathUiDelayed;
             }
             Target.SetActive(active);
         }

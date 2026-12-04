@@ -18,12 +18,18 @@ namespace Core.ObjectPulling
         {
             foreach (SmartGameObject gameObject in _activeInstances)
             {
+                if (gameObject == null) continue;
+                gameObject.Despawned -= OnDespawn;
                 Object.Destroy(gameObject.gameObject);
             }
             foreach (SmartGameObject gameObject in _inactiveInstances)
             {
+                if (gameObject == null) continue;
+                gameObject.Despawned -= OnDespawn;
                 Object.Destroy(gameObject.gameObject);
             }
+            _activeInstances.Clear();
+            _inactiveInstances.Clear();
         }
 
         public SmartGameObject Instantiate()

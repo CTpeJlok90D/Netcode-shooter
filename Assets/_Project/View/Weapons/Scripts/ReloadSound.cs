@@ -23,6 +23,7 @@ namespace View.Items
             {
                 Reloadeble.ReloadStarted += OnReload;
                 Reloadeble.ReloadCompleted += OnReloadComplete;
+                Reloadeble.ReloadCancelled += OnReloadCancelled;
             }
         }
 
@@ -33,6 +34,7 @@ namespace View.Items
             {
                 Reloadeble.ReloadStarted -= OnReload;
                 Reloadeble.ReloadCompleted -= OnReloadComplete;
+                Reloadeble.ReloadCancelled -= OnReloadCancelled;
             }
         }
 
@@ -42,6 +44,7 @@ namespace View.Items
             {
                 Reloadeble.ReloadStarted -= OnReload;
                 Reloadeble.ReloadCompleted -= OnReloadComplete;
+                Reloadeble.ReloadCancelled -= OnReloadCancelled;
             }
 
             Reloadeble = weapon.GetComponent<Reloadeble>();
@@ -50,6 +53,7 @@ namespace View.Items
             {
                 Reloadeble.ReloadStarted += OnReload;
                 Reloadeble.ReloadCompleted += OnReloadComplete;
+                Reloadeble.ReloadCancelled += OnReloadCancelled;
             }
         }
 
@@ -59,6 +63,11 @@ namespace View.Items
             {
                 ReloadCompletedSource.Play();
             }
+        }
+
+        private void OnReloadCancelled()
+        {
+            ReloadAudioSource?.Stop();
         }
 
         private void OnReload()

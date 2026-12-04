@@ -53,15 +53,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 2297757605
+  GlobalObjectIdHash: 2200506687
   InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 1
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!114 &9103513635288412745
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74,6 +80,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4053de76f80662c45961c2a1354c4ca0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  _weaponName: Shotgun
   <DestroyEvent>k__BackingField: {fileID: 2351992846718179791}
   <Useble>k__BackingField: {fileID: 8649480988456476197}
   <AttackPattern>k__BackingField: {fileID: 11400000, guid: 9a9f4df18de031342802af4573965440, type: 2}
@@ -81,31 +89,31 @@ MonoBehaviour:
   <RateOfFire>k__BackingField: 1.5
   <BullectConfiguration>k__BackingField:
     ShotPoint: {fileID: 144354099385312287}
-    Damage: 100
+    Damage: 150
     DamageMultiplyPerDistance:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
         time: 0
         value: 1
-        inSlope: 0
-        outSlope: 0
+        inSlope: -0.055666666
+        outSlope: -0.055666666
         tangentMode: 34
         weightedMode: 0
         inWeight: 0
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 3
-        value: 1
-        inSlope: -0
-        outSlope: -0.2337459
-        tangentMode: 5
+        time: 6
+        value: 0.666
+        inSlope: -0.059961893
+        outSlope: -0.08309664
+        tangentMode: 1
         weightedMode: 0
-        inWeight: 0.99723625
-        outWeight: 0.037383158
+        inWeight: 0.3125
+        outWeight: 0.33333334
       - serializedVersion: 3
         time: 15
-        value: 0.01
+        value: 0.2
         inSlope: -0.014698604
         outSlope: -0.05357143
         tangentMode: 1
@@ -115,8 +123,10 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    MaxDistance: 15
+    AimCameraDistance: 37.5
+    MaxTravelDistance: 45
     Speed: 100
+    BaseSpread: 0.1
     SpreadPerSpeed:
       serializedVersion: 2
       m_Curve:
@@ -189,26 +199,29 @@ MonoBehaviour:
       - serializedVersion: 3
         time: 0
         value: 0.25
-        inSlope: 0.1125
-        outSlope: 0.1125
-        tangentMode: 34
+        inSlope: 0.015789468
+        outSlope: 0.015789468
+        tangentMode: 0
         weightedMode: 0
         inWeight: 0
-        outWeight: 0.33333334
+        outWeight: 0.475
       - serializedVersion: 3
         time: 20
         value: 2.5
-        inSlope: 0.1125
-        outSlope: 0.1125
-        tangentMode: 34
+        inSlope: 0.2863639
+        outSlope: 0.2863639
+        tangentMode: 0
         weightedMode: 0
-        inWeight: 0.33333334
+        inWeight: 0.0458333
         outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
     SpraySpreadFallRate: 6
   <MaxSpeedToAttack>k__BackingField: 4
+  <ReticleSpeed>k__BackingField: 3.5
+  <ReticleInertia>k__BackingField: 0.1
+  <ReticleKick>k__BackingField: 0.05
 --- !u!114 &8926895601526066485
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -221,13 +234,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e58b1c66cb486343b3da6608992c6de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   <Weapon>k__BackingField: {fileID: 9103513635288412745}
   <AimedSpeedModifier>k__BackingField:
     AccelerationClamp: 8
     MaxSpeedClamp: 1.5
   _camera: {fileID: 4463505452965017209}
-  _localCamera: {fileID: 2170484414068343717}
-  _cursorPosition: {fileID: 7810419336367334183, guid: 70ba757677ab9dc42907df84dea6130c, type: 3}
   _lookTransform: {fileID: 8991246892727194338}
   _noAimPriority: -1
   _aimPriority: 10
@@ -243,12 +255,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e6f7fcc3eb8bf946b5b769f4d74d3b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   <View>k__BackingField:
     <ViewReference>k__BackingField:
       m_AssetGUID: aaef68cfaa7fd1446bbd161567e2e962
       m_SubObjectName: 
-      m_SubObjectGUID: 
       m_SubObjectType: 
+      m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     <UseAnimation>k__BackingField: {fileID: 22100000, guid: 441a9017adfa30340844d46959269e85, type: 2}
   <ItemType>k__BackingField: 0
@@ -277,8 +290,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 500a75bae3b4642429c56f993a284852, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   <Firearm>k__BackingField: {fileID: 9103513635288412745}
   <Ammo>k__BackingField:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 6
   <MaxAmmo>k__BackingField: 6
   <AmmoConsumptionPetAttack>k__BackingField: 1
@@ -294,6 +311,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78e8deaa567c9bf48894e80a3ab52281, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   <Clip>k__BackingField: {fileID: 1195425673046501753}
   <ReloadTime>k__BackingField: 0.55
   <Firearm>k__BackingField: {fileID: 9103513635288412745}
@@ -358,6 +376,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c82e1fa62b2a449920c987092725db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _useLocalRotationAsWorld: 0
 --- !u!114 &4808424534263099595
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -455,6 +474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c82e1fa62b2a449920c987092725db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _useLocalRotationAsWorld: 0
 --- !u!114 &7240932316291790452
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -657,6 +677,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c82e1fa62b2a449920c987092725db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _useLocalRotationAsWorld: 0
 --- !u!114 &7558655770891543553
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -719,6 +740,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3fffe1394499343bd6d5e756e43737, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   _targets:
   - {fileID: 3040169319254658723}
   - {fileID: 6635244010375718742}
@@ -854,6 +876,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c82e1fa62b2a449920c987092725db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _useLocalRotationAsWorld: 1
 --- !u!114 &8645228153890613707
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -954,7 +977,6 @@ MonoBehaviour:
   m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
   m_RequiresDepthTexture: 0
   m_RequiresColorTexture: 0
-  m_Version: 2
   m_TaaSettings:
     m_Quality: 3
     m_FrameInfluence: 0.1
@@ -962,3 +984,4 @@ MonoBehaviour:
     m_MipBias: 0
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
+  m_Version: 2

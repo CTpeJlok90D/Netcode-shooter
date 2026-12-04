@@ -28,9 +28,12 @@ namespace Core
 
         private async void OnPlayerSpawn(SpawnConfiguration config)
         {
+            using var lifetime = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken, Application.exitCancellationToken);
+            var token = lifetime.Token;
             try 
             {
-                if (NetworkManager.Singleton.IsServer == false)
+                var manager = NetworkManager.Singleton;
+                if (manager == null || !manager.IsServer)
                 {
                     return;
                 }
@@ -43,24 +46,30 @@ namespace Core
                     return;
                 }
 
-                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync(token);
+                if (token.IsCancellationRequested) return;
+                if (this == null || !isActiveAndEnabled || player == null || !player.IsSpawned || manager == null || !manager.IsServer || player.NetworkManager != manager) return;
 
                 Inventory playerInventory = player.GetComponent<Inventory>();
 
-                Useble mainWeapon = Instantiate(MainItems_PRFABS[config.mainWeapon]);
+                Transform anchor = playerInventory.Selected.transform;
+                Useble mainWeapon = Core.Matches.SessionObjects.Instantiate(MainItems_PRFABS[config.mainWeapon], anchor.position, anchor.rotation, player.gameObject.scene);
                 mainWeapon.NetworkObject.SpawnWithOwnership(playerOwner);
                 mainWeapon.NetworkObject.TrySetParent(player);
+                mainWeapon.SetOwner(player);
                 
 
-                Useble addictionalWeapon = Instantiate(AddictionalItems_PREFABS[config.addictionalWeapon]);
+                Useble addictionalWeapon = Core.Matches.SessionObjects.Instantiate(AddictionalItems_PREFABS[config.addictionalWeapon], anchor.position, anchor.rotation, player.gameObject.scene);
                 addictionalWeapon.NetworkObject.SpawnWithOwnership(playerOwner);
                 addictionalWeapon.NetworkObject.TrySetParent(player);
+                addictionalWeapon.SetOwner(player);
 
                 playerInventory.MainWeapon.Reference.SetFromServer(mainWeapon.NetworkObject);
                 playerInventory.Selected.SetFromServer(mainWeapon.NetworkObject);
                 playerInventory.AddictionalWeapon.Reference.SetFromServer(addictionalWeapon.NetworkObject);
 
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception ex) 
             {
                 Debug.LogException(ex);

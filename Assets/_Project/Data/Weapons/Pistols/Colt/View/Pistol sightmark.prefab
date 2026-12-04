@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 8598814885257784220}
   - component: {fileID: 3479140326206964757}
   - component: {fileID: 1966697385175095666}
+  - component: {fileID: 8900000000000000200}
+  - component: {fileID: 8900000000000000201}
   m_Layer: 5
   m_Name: Pistol sightmark
   m_TagString: Untagged
@@ -194,3 +196,27 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8814836118473841715, guid: 24373c7d6d891494aaf5baf4626792ed, type: 3}
   m_PrefabInstance: {fileID: 3212373347765182197}
   m_PrefabAsset: {fileID: 0}
+--- !u!225 &8900000000000000200
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126782517304698748}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &8900000000000000201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126782517304698748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad65cc1bcc04bb0b036ebc413d08093, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.HideInEscapeMenu

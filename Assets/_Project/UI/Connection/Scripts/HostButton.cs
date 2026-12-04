@@ -1,5 +1,5 @@
+using Core.Diagnostics;
 using Core.Conncetion;
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -17,11 +17,14 @@ namespace UI.Starter
         private void ZInit(RelayConnection relayConnection)
         {
             _relay = relayConnection;
+            _relay.Changed += UpdateButton;
+            UpdateButton();
         }
 
         private void OnEnable()
         {
             _startHostButton.onClick.AddListener(StartHost);
+            UpdateButton();
         }
 
         private void OnDisable()
@@ -29,9 +32,13 @@ namespace UI.Starter
             _startHostButton.onClick.RemoveListener(StartHost);
         }
 
-        private void StartHost()
+        private void OnDestroy()
         {
-            _relay.CreateRelay();
+            if (_relay != null) _relay.Changed -= UpdateButton;
         }
+
+        private void UpdateButton() => _startHostButton.interactable = _relay != null && _relay.CanConnect;
+
+        private void StartHost() => AsyncDiagnostics.Observe(_relay.CreateRelay(), "Relay.CreateRelay");
     }
 }

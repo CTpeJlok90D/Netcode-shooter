@@ -20,6 +20,7 @@ namespace View.Items
 
         private void OnShot(ShotInfo info)
         {
+            if (Unity.Netcode.NetworkManager.Singleton == null || !Unity.Netcode.NetworkManager.Singleton.IsServer) return;
             if (info.hittenObject != null && info.hittenObject.TryGetComponent(out BulletHitRigidbody bulletHitRB))
             {
                 Vector3 direction = (info.endPosition - info.startPosition).normalized;

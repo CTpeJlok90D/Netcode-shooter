@@ -6,8 +6,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: RELOAD_Clicks_stereo_{-8413860666083507223}
-  m_AudioClip: {fileID: 8300000, guid: 27485725018a6344888d445c1979ac8b, type: 3}
+  m_Name: sfx_wpn_ar_reload_01_magOut_{-8413860666083507223}
+  m_AudioClip: {fileID: 8300000, guid: 08edb2bef8ffb1f4a8de1858af2f36fb, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1233149941 &1632891021272178056
@@ -16,8 +16,18 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: RELOAD_Mechanical_01_mono_{1632891021272178056}
-  m_AudioClip: {fileID: 8300000, guid: 9ebc97f6f1b933d4fb1bbff7857f0a0d, type: 3}
+  m_Name: sfx_wpn_ar_reload_02_magDraw_{1632891021272178056}
+  m_AudioClip: {fileID: 8300000, guid: ab3d477e689b7c640a37efec61f5a150, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &5197466981724931525
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: sfx_wpn_ar_reload_03_magIn_{5197466981724931525}
+  m_AudioClip: {fileID: 8300000, guid: 84b8dc5699eea984d91a0a8e96178771, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1307931743 &6418180475301049370
@@ -29,7 +39,7 @@ AudioRandomContainer:
   m_Name: M16 Reload
   m_Volume: 0
   m_Pitch: 0
-  m_AutomaticTriggerTime: 1
+  m_AutomaticTriggerTime: 0.5
   m_LoopCount: 1
   m_VolumeRandomizationRange: {x: 0, y: 0}
   m_PitchRandomizationRange: {x: 0, y: 0}
@@ -38,6 +48,7 @@ AudioRandomContainer:
   m_Elements:
   - {fileID: -8413860666083507223}
   - {fileID: 1632891021272178056}
+  - {fileID: 5197466981724931525}
   m_AvoidRepeatingLast: 0
   m_PlaybackMode: 0
   m_TriggerMode: 1

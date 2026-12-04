@@ -6,8 +6,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_02_Fire_Single_RR3_stereo_{-5517716230026572735}
-  m_AudioClip: {fileID: 8300000, guid: 7b585c2af93bd354d8482276cffd558c, type: 3}
+  m_Name: sfx_wpn_hgn_gunshot_03_{-5517716230026572735}
+  m_AudioClip: {fileID: 8300000, guid: 8115c336b0fa59f41b1cb0af599a2271, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1233149941 &-4497019771442625244
@@ -16,8 +16,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_02_Fire_Single_RR1_stereo_{-4497019771442625244}
-  m_AudioClip: {fileID: 8300000, guid: 44649707da74fd845b1d93afcaf65da0, type: 3}
+  m_Name: sfx_wpn_hgn_gunshot_01_{-4497019771442625244}
+  m_AudioClip: {fileID: 8300000, guid: 99348524f0ef5b3469b6d1976f17370c, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1233149941 &-3684688069093667320
@@ -26,8 +26,8 @@ AudioContainerElement:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FIREARM_Assault_Rifle_Model_02_Fire_Single_RR2_stereo_{-3684688069093667320}
-  m_AudioClip: {fileID: 8300000, guid: ab7d269e61ae8ed43a2527c7aad3ecc8, type: 3}
+  m_Name: sfx_wpn_hgn_gunshot_02_{-3684688069093667320}
+  m_AudioClip: {fileID: 8300000, guid: 0910b552636052c42a5d5fb6d168dc27, type: 3}
   m_Volume: 0
   m_Enabled: 1
 --- !u!1307931743 &6418180475301049370
@@ -38,11 +38,11 @@ AudioRandomContainer:
   m_PrefabAsset: {fileID: 0}
   m_Name: Revolver shot
   m_Volume: 0
-  m_Pitch: 504
+  m_Pitch: -900
   m_AutomaticTriggerTime: 0
   m_LoopCount: 1
   m_VolumeRandomizationRange: {x: 0, y: 0}
-  m_PitchRandomizationRange: {x: 0, y: 0}
+  m_PitchRandomizationRange: {x: -200, y: 200}
   m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
   m_LoopCountRandomizationRange: {x: 0, y: 0}
   m_Elements:
@@ -55,6 +55,6 @@ AudioRandomContainer:
   m_AutomaticTriggerMode: 1
   m_LoopMode: 2
   m_VolumeRandomizationEnabled: 0
-  m_PitchRandomizationEnabled: 0
+  m_PitchRandomizationEnabled: 1
   m_AutomaticTriggerTimeRandomizationEnabled: 0
   m_LoopCountRandomizationEnabled: 0

@@ -21,7 +21,7 @@ namespace View.Items
 
         private void OnShot(ShotInfo info)
         {
-            if (info.hittenObject != null && info.hittenObject.TryGetComponent(out Health health)) 
+            if (info.hitHealth || (info.hittenObject != null && info.hittenObject.TryGetComponent(out Health health)))
             {
                 _source.Play();
             }

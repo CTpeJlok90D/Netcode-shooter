@@ -1,5 +1,5 @@
-using System;
 using System.Threading.Tasks;
+using System.Threading;
 using UnityEngine;
 
 namespace Core.Weapons
@@ -8,50 +8,23 @@ namespace Core.Weapons
     {
         public delegate void BulletInjectedListener();
 
-        public override event ReloadStartedListener ReloadStarted;
-        public override event ReloadStartedListener ReloadCompleted;
         public event BulletInjectedListener BulletInjected;
 
-        protected override async Task ReloadTask()
+        protected override async Task LoadAmmoAsync(int reloadVersion, CancellationToken token)
         {
-            try 
+            while (Clip.Ammo.Value < Clip.MaxAmmo && IsCurrentReload(reloadVersion))
             {
-                if (IsOwner)
+                await Awaitable.WaitForSecondsAsync(ReloadTime, token);
+                if (token.IsCancellationRequested || !IsCurrentReload(reloadVersion))
                 {
-                    Character.SpeedModificators.Add(ReloadSpeedModifier);
-                }
-
-                ReloadStarted?.Invoke();
-                IsReloading = true;
-
-                while (Clip.Ammo.Value < Clip.MaxAmmo) 
-                {
-                    await Awaitable.WaitForSecondsAsync(ReloadTime);
-                    if (IsDestroyed || IsReloadIsBroked)
-                    {
-                        IsReloadIsBroked = false;
-                        return;
-                    }
-
-                    if (IsOwner)
-                    {
-                        Clip.Ammo.Value++;
-                    }
-                    BulletInjected?.Invoke();
+                    return;
                 }
 
                 if (IsOwner)
                 {
-                    Character.SpeedModificators.Remove(ReloadSpeedModifier);
-                    Clip.Ammo.Value = Clip.MaxAmmo;
+                    Clip.Ammo.Value++;
                 }
-
-                ReloadCompleted?.Invoke();
-                IsReloading = false;
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
+                BulletInjected?.Invoke();
             }
         }
     }

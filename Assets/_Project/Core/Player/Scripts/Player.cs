@@ -17,6 +17,17 @@ namespace Core.Players
         public static event Action<Player> Join;
         public static event Action<Player> Left;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _list.Clear();
+            _local = null;
+            LocalPlayerSpawned = null;
+            LocalPlayerDespawned = null;
+            Join = null;
+            Left = null;
+        }
+
         public bool IsLocal => this == Local;
 
         public override void OnNetworkSpawn()
@@ -39,6 +50,7 @@ namespace Core.Players
             _list.Remove(this);
             if (this == Local) 
             {
+                _local = null;
                 LocalPlayerDespawned?.Invoke(this);
             }
             Left?.Invoke(this);

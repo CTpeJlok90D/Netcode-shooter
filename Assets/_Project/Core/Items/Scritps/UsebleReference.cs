@@ -26,11 +26,11 @@ namespace Core.Items
 
         public override void OnDestroy()
         {
-            base.OnDestroy();
-            if (NetworkManager.IsServer && Value != null)
+            if (NetworkManager != null && NetworkManager.IsServer && Value != null && Value.IsSpawned && !Application.exitCancellationToken.IsCancellationRequested)
             {
                 Value.SetOwner(null);
             }
+            base.OnDestroy();
         }
     }
 }

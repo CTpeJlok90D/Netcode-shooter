@@ -1,6 +1,9 @@
+using Core.Diagnostics;
 using System;
 using System.Threading.Tasks;
 using Core.PlayerSpawning;
+using Core.Matches;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,10 +14,14 @@ namespace UI.PlayerSpawning
     public class SpawnLocalPlayerButton : MonoBehaviour
     {
         [SerializeField] private Button _button;
+        [SerializeField] private TMP_Text _label;
 
         [Inject] private SpawnConfigurationContainer _container;
+        [Inject] private MatchController _match;
+        private bool _requestPending;
 
         private PlayerCharacterSpawner _playerSpawner;
+        public bool IsRequestPending => _requestPending;
 
         [Inject]
         public void ZInit(PlayerCharacterSpawner playerSpawner)
@@ -33,11 +40,21 @@ namespace UI.PlayerSpawning
             _button.onClick.RemoveListener(OnButtonClick);
         }
 
-        private void OnButtonClick() => _ = SpawnPlayer();
-        private async Task SpawnPlayer()
+        private void OnButtonClick() => AsyncDiagnostics.Observe(SpawnPlayer(), "SpawnLocalPlayerButton.SpawnPlayer");
+        private void Update()
         {
+            if (_match == null) return;
+            double remaining = _match.RespawnSecondsRemaining;
+            _button.interactable = !_requestPending && _match.CanManualSpawn;
+            if (_label != null) _label.text = remaining > 0 ? $"Spawn ({Mathf.CeilToInt((float)remaining)})" : "Spawn";
+        }
+        public async Task SpawnPlayer()
+        {
+            if (_requestPending || !_match.CanManualSpawn) return;
+            var token = Application.exitCancellationToken;
             try
             {
+                _requestPending = true;
                 _button.interactable = false;
 
                 SpawnConfiguration config = _container.SpawnConfiguration;
@@ -45,12 +62,16 @@ namespace UI.PlayerSpawning
                 _container.SpawnConfiguration = config;
 
                 await _playerSpawner.SpawnLocalPlayer(_container.SpawnConfiguration);
-                _button.interactable = true;
             }
             catch (Exception e)
             {
-                Debug.LogException(e);
-                _button.interactable = true;
+                if (!token.IsCancellationRequested) Debug.LogException(e);
+            }
+            finally
+            {
+                _requestPending = false;
+                if (!token.IsCancellationRequested && this != null && _button != null)
+                    _button.interactable = _match.CanManualSpawn;
             }
         }
     }

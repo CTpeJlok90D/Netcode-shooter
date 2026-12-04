@@ -1,7 +1,7 @@
-using System;
+using Core.Conncetion;
 using System.Linq;
-using Unity.Netcode;
 using UnityEngine;
+using Zenject;
 
 namespace Core.ConnectionStatuses
 {
@@ -10,43 +10,30 @@ namespace Core.ConnectionStatuses
         [SerializeField] ConnectionStatus[] _acceptebleStates;
         [SerializeField] GameObject[] _targets;
 
-        private NetworkManager NetworkManager => NetworkManager.Singleton;
+        private RelayConnection _relay;
+
+        [Inject]
+        private void ZInit(RelayConnection relay) => _relay = relay;
 
         private void Start()
         {
-            OnDisconnect();
-            NetworkManager.OnClientStarted += OnConnect;
-            NetworkManager.OnClientStopped += OnDisconnect;
-            NetworkManager.OnServerStopped += OnConnect;
-            NetworkManager.OnServerStopped += OnDisconnect;
+            _relay.Changed += Refresh;
+            Refresh();
         }
 
         private void OnDestroy()
         {
-            if (NetworkManager != null)
-            {
-                NetworkManager.OnClientStarted -= OnConnect;
-                NetworkManager.OnClientStopped -= OnDisconnect;
-                NetworkManager.OnServerStopped -= OnConnect;
-                NetworkManager.OnServerStopped -= OnDisconnect;
-            }
+            if (_relay != null) _relay.Changed -= Refresh;
         }
 
-        private void OnConnect(bool value) => OnConnect();
-        private void OnConnect()
+        private void Refresh()
         {
+            bool connecting = _relay.State == RelayConnectionState.Connecting;
+            var status = _relay.State == RelayConnectionState.Connected
+                ? ConnectionStatus.Connected : ConnectionStatus.NotConnected;
             foreach (GameObject target in _targets)
             {
-               target.SetActive(_acceptebleStates.Contains(ConnectionStatus.Connected));
-            }
-        }
-
-        private void OnDisconnect(bool value) => OnDisconnect();
-        private void OnDisconnect()
-        {
-            foreach (GameObject target in _targets)
-            {
-                target.SetActive(_acceptebleStates.Contains(ConnectionStatus.NotConnected));
+                target.SetActive(!connecting && _acceptebleStates.Contains(status));
             }
         }
     }

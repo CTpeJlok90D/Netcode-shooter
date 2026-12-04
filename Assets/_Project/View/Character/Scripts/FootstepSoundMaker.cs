@@ -49,12 +49,17 @@ namespace View.Characters
 
         private async void SilenceTime()
         {
+            using var lifetime = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken, Application.exitCancellationToken);
+            var token = lifetime.Token;
             try
             {
                 _mute = true;
-                await Awaitable.WaitForSecondsAsync(_muteTime);
+                await Awaitable.WaitForSecondsAsync(_muteTime, token);
+                if (token.IsCancellationRequested) return;
+                if (this == null) return;
                 _mute = false;
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception e)
             {
                 Debug.LogException(e);

@@ -1,7 +1,5 @@
 using Core.Conncetion;
-using Core.Players;
 using TMPro;
-using Unity.Netcode;
 using UnityEngine;
 using Zenject;
 
@@ -12,7 +10,6 @@ namespace UI.Connection._Project.UI.Connection
     {
         [SerializeField] private TMP_InputField _inputField;
 
-        private NetworkManager _networkManager;
         private RelayConnection _relay;
 
         [Inject]
@@ -32,7 +29,6 @@ namespace UI.Connection._Project.UI.Connection
 
         private void Start()
         {
-            _networkManager = NetworkManager.Singleton;
             OnEnableAfterStart();
         }
 
@@ -40,15 +36,17 @@ namespace UI.Connection._Project.UI.Connection
         {
             _relay.Started += OnStart;
             _relay.Joined += OnJoin;
-            Player.Left += OnPlayerLeave;
+            _relay.Changed += Refresh;
             UpdateJoinCode();
+            Refresh();
         }
 
         private void OnDisable()
         {
+            if (_relay == null) return;
             _relay.Started -= OnStart;
             _relay.Joined -= OnJoin;
-            Player.Left -= OnPlayerLeave;
+            _relay.Changed -= Refresh;
         }
 
         private void OnStart(string joinCode)
@@ -58,6 +56,7 @@ namespace UI.Connection._Project.UI.Connection
 
         private void OnJoin()
         {
+            UpdateJoinCode();
             _inputField.readOnly = true;
         }
 
@@ -66,10 +65,6 @@ namespace UI.Connection._Project.UI.Connection
             _inputField.text = _relay.JoinCode;
         }
 
-        private void OnPlayerLeave(Player player)
-        {
-            if (player.IsLocalPlayer)
-                _inputField.readOnly = false;
-        }
+        private void Refresh() => _inputField.readOnly = _relay.State == RelayConnectionState.Connected;
     }
 }

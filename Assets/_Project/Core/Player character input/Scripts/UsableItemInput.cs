@@ -2,10 +2,10 @@ using Core.Items;
 using Core.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 namespace Core.PlayerCharacterInput
 {
+    [RequireComponent(typeof(GameplayInputGate))]
     public class UsableItemInput : MonoBehaviour
     {
         [field: SerializeField] public InputActionReference AttackActionReference { get; private set; }
@@ -15,6 +15,7 @@ namespace Core.PlayerCharacterInput
 
         private Aimable _aimable;
         private Reloadeble _reloadeble;
+        private GameplayInputGate _inputGate;
 
         public InputAction AttackAction => AttackActionReference;
         public InputAction AimAction => AimActionReference.action;
@@ -24,6 +25,7 @@ namespace Core.PlayerCharacterInput
 
         private void Awake()
         {
+            _inputGate = GetComponent<GameplayInputGate>();
             AttackAction.Enable();
             AimAction.Enable();
             ReloadAction.Enable();
@@ -47,7 +49,9 @@ namespace Core.PlayerCharacterInput
 
         private void OnEnable()
         {
+            _inputGate.Changed += OnInputBlocked;
             UsableReference.Changed += OnUsebleChange;
+            OnUsebleChange(Weapon);
 
             AttackAction.started += OnAttackStart;
             AttackAction.canceled += OnAttackStop;
@@ -60,6 +64,8 @@ namespace Core.PlayerCharacterInput
 
         private void OnDisable()
         {
+            StopUsing();
+            _inputGate.Changed -= OnInputBlocked;
             UsableReference.Changed -= OnUsebleChange;
 
             AttackAction.started -= OnAttackStart;
@@ -82,11 +88,12 @@ namespace Core.PlayerCharacterInput
 
             _aimable = weapon.GetComponent<Aimable>();
             _reloadeble = weapon.GetComponent<Reloadeble>();
+            if (_inputGate.IsBlocked) StopUsing();
         }
 
         private void OnAttackStart(InputAction.CallbackContext context)
         {
-            if (Weapon != null) 
+            if (!_inputGate.IsBlocked && Weapon != null)
             {
                 Weapon.StartAttack();
             }
@@ -102,7 +109,7 @@ namespace Core.PlayerCharacterInput
 
         private void OnAimStart(InputAction.CallbackContext context)
         {
-            if (_aimable != null)
+            if (!_inputGate.IsBlocked && _aimable != null)
             {
                 _aimable.IsAiming = true;
             }
@@ -129,7 +136,18 @@ namespace Core.PlayerCharacterInput
 
         private void OnReload(InputAction.CallbackContext context)
         {
-            _reloadeble?.Reload();
+            if (!_inputGate.IsBlocked) _reloadeble?.Reload();
+        }
+
+        private void OnInputBlocked(bool blocked)
+        {
+            if (blocked) StopUsing();
+        }
+
+        private void StopUsing()
+        {
+            if (Weapon != null && Weapon.IsSpawned && Weapon.IsOwner) Weapon.StopAttack();
+            if (_aimable != null && _aimable.IsSpawned && _aimable.IsOwner) _aimable.IsAiming = false;
         }
     }
 }

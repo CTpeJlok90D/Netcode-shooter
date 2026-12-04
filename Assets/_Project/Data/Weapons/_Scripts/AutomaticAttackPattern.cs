@@ -1,3 +1,4 @@
+using Core.Diagnostics;
 using System;
 using System.Threading.Tasks;
 using Core.Weapons;
@@ -12,6 +13,7 @@ namespace Data.Weapons
         private Reloadeble _reloadeble;
         private bool _isAttacking;
         private bool _attackDelay;
+        private int _attackVersion;
 
         public override bool CanAttack => _reloadeble == null || _reloadeble.NeedReload == false;
         public override event Action Attacked;
@@ -32,48 +34,46 @@ namespace Data.Weapons
             }
 
             _isAttacking = true;
-            _ = Attack();
+            if (!_attackDelay)
+                AsyncDiagnostics.Observe(Attack(), "AutomaticAttackPattern.Attack");
         }
 
         private async Task Attack()
         {
+            var token = Firearm.SpawnToken;
+            int version = ++_attackVersion;
+            _attackDelay = true;
             try
             {
                 float delayBetweenShots = 1 / Firearm.RateOfFire;
-
-                while (_attackDelay)
+                while (_isAttacking && !token.IsCancellationRequested && CanAttack && Firearm.TopdownCharacter != null)
                 {
-                    await Awaitable.NextFrameAsync();
-                }
-
-                while (_isAttacking)
-                {
-                    _ = Bullet.Shoot(Firearm.TopdownCharacter.gameObject, Firearm.TopdownCharacter.Velocity.magnitude, Firearm.TopdownCharacter.LookPoint);
+                    if (!Firearm.RequestShot()) break;
                     Attacked?.Invoke();
-
-                    _attackDelay = true;
-                    await Awaitable.WaitForSecondsAsync(delayBetweenShots);
-                    if (NetworkManager.Singleton.IsConnectedClient == false)
-                    {
-                        return;
-                    }
-                    _attackDelay = false;
-
-                    if (CanAttack == false)
-                    {
-                        break;
-                    }
+                    await Awaitable.WaitForSecondsAsync(delayBetweenShots, token);
                 }
             }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception e)
             {
                 Debug.LogException(e);
+            }
+            finally
+            {
+                if (version == _attackVersion) _attackDelay = false;
             }
         }
 
         public override void OnAttackStop()
         {
             _isAttacking = false;
+        }
+
+        public override void ResetRuntimeState()
+        {
+            base.ResetRuntimeState();
+            ++_attackVersion;
+            _attackDelay = false;
         }
 
         private void OnDestroy()

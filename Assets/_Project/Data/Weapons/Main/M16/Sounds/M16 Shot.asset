@@ -37,8 +37,8 @@ AudioRandomContainer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M16 Shot
-  m_Volume: 0
-  m_Pitch: 550
+  m_Volume: -4
+  m_Pitch: 602
   m_AutomaticTriggerTime: 0
   m_LoopCount: 1
   m_VolumeRandomizationRange: {x: 0, y: 0}
